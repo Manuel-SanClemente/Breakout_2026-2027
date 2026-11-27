@@ -1,46 +1,19 @@
 using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
 {
-    int score = 0;
-    bool running = false;
-    [SerializeField] int life = 3;
-    [SerializeField] TextMeshProUGUI txtScore;
-    [SerializeField] TextMeshProUGUI txtLife;
-
-    void Start()
-    {
-        running = true;
-    }
-
-    void Update()
-    {
-        if (life == 0)
-        {
-            running = false;
-        }
-    }
-
-    private void OnGUI()
-    {
-        txtScore.text = string.Format("{0,3:D3}", score);
-        txtLife.text = string.Format("{0,2:D2}", life);
-    }
-
-    public void UpdateScore(int newscore)
-    {
-        score += newscore;
-    }
-
-    public void UpdateLifes(int newlife)
-    {
-        life += newlife;
-    }
-
-    public bool IsRunning()
-    {
-        return running;
-    }
+    public static int Life {get; private set;} = 3;
+    public static int Score {get; private set;} = 0;
+    public static int HiScore {get; private set;}
+    public static List<int> Bricks = new List<int>(){ 0, 24, 15 };
+    
+    public static void SetScore(int newscore) { Score = newscore; }
+    public static void UpdateScore(int newscore) { Score += newscore; }
+    public static void SetLifes(int newlife) { Life = newlife; }
+    public static void UpdateLifes(int newlife) { Life += newlife; }
+    public static void CheckHiScore() { if (Score > HiScore) { HiScore = Score; } }
 }

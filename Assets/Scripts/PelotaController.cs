@@ -1,19 +1,22 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class PelotaController : MonoBehaviour
 {
     Rigidbody2D rb;
     AudioSource sfx;
     int hitCount;
+    int brickCount;
     Vector3 paddlesize;
+    int SceneId;
+
 
     [SerializeField] float force;
     [SerializeField] float forceHit = 2;
     [SerializeField] float delay;
     [SerializeField] GameObject paddle;
-    [SerializeField] GameManager gm;
 
     [SerializeField] AudioClip brickSFX;
     [SerializeField] AudioClip paddleSFX;
@@ -38,11 +41,13 @@ public class PelotaController : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        SceneId = SceneManager.GetActiveScene().buildIndex;
         rb = GetComponent<Rigidbody2D>();
         sfx = GetComponent<AudioSource>();
         sfx.PlayOneShot(startSFX);
         paddlesize = paddle.transform.localScale;
         StartCoroutine(ThrowBall());
+        Debug.Log(hitCount);
     }
 
     IEnumerator ThrowBall()
@@ -50,20 +55,23 @@ public class PelotaController : MonoBehaviour
         // Esperar por el delay
         yield return new WaitForSeconds(delay);
 
-        if (gm.IsRunning())
+        if (GameManager.Life > 0)
         {
-            // Resetear posición y velocidad de la pelota
             transform.position = Vector3.zero;
             rb.linearVelocity = Vector2.zero;
 
-            // Establecer fuerza de dirección de pelota
-            float dirY = -1.0f; // Para que se dirigia hacia abajo siempre
-            float dirX = Random.Range(0, 2) == 0 ? -1 : 1; // Para lanzarlo en un angulo aleatorio.
+            float dirY = -1.0f;
+            float dirX = Random.Range(0, 2) == 0 ? -1 : 1;
             Vector2 dir = new Vector2(dirX, dirY);
             dir.Normalize();
 
             // Añadir la fuerza establecida
             rb.AddForce(dir * force, ForceMode2D.Impulse);
+        }
+        else
+        {
+            GameManager.CheckHiScore();
+            SceneManager.LoadScene(0);
         }
     }
 
@@ -80,7 +88,7 @@ public class PelotaController : MonoBehaviour
         if (col.tag == "LimiteInf")
         {
             sfx.PlayOneShot(failSFX);
-            gm.UpdateLifes(-1);
+            GameManager.UpdateLifes(-1);
             HalfPaddle(false);
             StartCoroutine(ThrowBall());
         }
@@ -101,8 +109,15 @@ public class PelotaController : MonoBehaviour
     void DestroyBrick(Collision2D brick)
     {
         sfx.PlayOneShot(brickSFX);
-        gm.UpdateScore(bricks[brick.gameObject.tag]);
+        GameManager.UpdateScore(bricks[brick.gameObject.tag]);
         Destroy(brick.gameObject);
+        brickCount++;
+
+        if (brickCount == GameManager.Bricks[SceneId])
+        {
+            this.gameObject.SetActive(false);
+            Invoke("ChangeScene", 3);
+        }
     }
 
     void HalfPaddle(bool halved)
@@ -117,6 +132,14 @@ public class PelotaController : MonoBehaviour
         {
             paddle.transform.localScale = new Vector3(paddlesize.x, paddlesize.y, paddlesize.z);
         }
+    }
+
+    void ChangeScene()
+    {
+        int newSceneId = SceneId + 1;
+        if (newSceneId == GameManager.Bricks.Count) { newSceneId = 0; }
+        GameManager.CheckHiScore();
+        SceneManager.LoadScene(newSceneId);
     }
 
 }
