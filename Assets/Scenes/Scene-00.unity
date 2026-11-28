@@ -537,6 +537,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StartController
   paddle: {fileID: 61825355}
   ball: {fileID: 428126166}
+  title: {fileID: 1528250302}
+  instructions: {fileID: 981254105}
   duration: 1
 --- !u!4 &168779853
 Transform:

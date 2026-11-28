@@ -1,4 +1,5 @@
 using System.Collections;
+using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -7,6 +8,8 @@ public class StartController : MonoBehaviour
 {
     [SerializeField] Transform paddle;
     [SerializeField] GameObject ball;
+    [SerializeField] TextMeshProUGUI title;
+    [SerializeField] TextMeshProUGUI instructions;
     [SerializeField] float duration;
 
     // Update is called once per frame
@@ -29,6 +32,9 @@ public class StartController : MonoBehaviour
         while (t < duration)
         {
             t += Time.deltaTime;
+            float alpha = Mathf.Lerp(1f, 0f, t/duration);
+            instructions.color = new Color(instructions.color.r, instructions.color.g, instructions.color.b, alpha);
+            title.color = new Color(title.color.r, title.color.g, title.color.b, alpha);
             paddle.localScale = Vector3.Lerp(startScale, finalScale, t / duration);
             yield return null;
         }
